@@ -184,6 +184,8 @@ In the above example:
 ### Image URL handling
 - Without `?storeImages=true`, image URLs are stored as-is and fetched later when letters are being prepared.  The URLs you submit must therefore remain accessible (no expiry, no auth required) for the life of the citation.
 - With `?storeImages=true`, our service downloads each image at submission time and serves them from our own storage thereafter — use this when your URLs are short-lived or behind temporary access tokens.
+- When our service downloads images, its requests send the User-Agent `ParkPromptApi/1.0`. Other ParkPliant services that fetch images later may send different agents. Your image host must not block, challenge (CAPTCHA, bot protection) or rate-limit these requests by User-Agent. If you need to allowlist us, allow all agents for your image URLs, or contact us.
+- If an image can't be downloaded, the citation is still saved.  The response is a 200 with the citation counted in `count`, and each failed image is listed in `errors` as `Inaccessible Image URL '<url>'`.  Do **not** resend the citation, which only returns a duplicate error (see [Idempotency](#idempotency)).  Resend just the failed URLs to the [Images](images) endpoint instead; see [Retrying failed images](images#retrying-failed-images).
 
 ### Error responses
 A 400 response uses the same JSON shape as a successful response, with details in the `errors` array:

@@ -134,6 +134,10 @@ The value of `noticeOnVehicle` determines which downstream workflow we run for t
 ### About Images
 Our system expects the image URLs to be internet accessible without authentication. If the URLs you submit are short-lived or use temporary access tokens, you can add `?storeImages=true` on the endpoint URL.  This will cause our service to download the images and store them in our cloud storage.  We also accept [Data URLs](https://developer.mozilla.org/en-US/docs/web/http/basics_of_http/data_urls), for images under 500KB, containing the entire image file.
 
+When our service downloads an image, its request sends the User-Agent `ParkPromptApi/1.0`.  Your image host must not block, challenge or rate-limit that agent.
+
+An image that can't be downloaded does not reject the citation.  The citation is saved and counted in `count`, and the image is listed in `errors` as `Inaccessible Image URL '<url>'`.  Treat the citation as received and do not resend it.  Resend the failed URLs through the [Images](../images#retrying-failed-images) endpoint instead.
+
 ### About Schedules
 Schedules are an optional feature that can be used if you offer discounts for early payment, that expire after a period of time.  If you use the schedule feature, then both the `asOf` and `totalDue` are required for each entry.  There is no practical limit for the number of schedule entries supported for a Citation.  Schedules are applied within an hour of the `asOf` time by our system.  Schedule entries may increase or reduce the amount due.  Any call to *Status*, with a new `amountDue`, will override the amount set by the latest applied schedule, but will not prevent future schedules from being applied.  
 
